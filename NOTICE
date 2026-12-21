@@ -1,0 +1,17 @@
+rtok
+Copyright 2026 River AI and Felix LeClair (@riverai)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Attributions
+------------------------
+
+1. `src/lib.rs` (`DecodeStream::step`)
+   Follows the streaming decode-window algorithm of Hugging Face `tokenizers`
+   (`tokenizers::step_decode_stream`, https://github.com/huggingface/tokenizers),
+   licensed under the Apache License, Version 2.0, modified here to maintain an
+   incremental byte buffer instead of re-decoding the window on each step.
+
+2. `src/tables/`
+   The generated tables encode Unicode character properties from the Unicode
+   Character Database under the Unicode License v3 (see LICENSE-UNICODE).

@@ -1,0 +1,59 @@
+[package]
+name = "rtok"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "Apache-2.0 AND Unicode-3.0"
+repository = "https://github.com/riverai-org/rtok"
+readme = "README.md"
+keywords = ["tokenizer", "bpe", "llm", "simd"]
+categories = ["text-processing", "encoding"]
+# Not published until the crate name is finalized.
+publish = false
+# The tokenizer files in testdata/ are third-party data under their own licences (testdata/README.md);
+# the crate ships without them and without the tests and scripts that use them.
+exclude = ["/testdata", "/tests", "/scripts"]
+description = "Byte-level BPE encoder for GLM-5.3, Kimi K3.1, DeepSeek V4.1, Qwen4 and Qwen3.5/3.6/3.8 that reproduces each model's reference tokenizer exactly, and refuses any tokenizer it cannot"
+
+[dependencies]
+memchr = "2"
+rustc-hash = "2"
+serde_json = "1"
+# NFC as HF tokenizers normalizes (the same crate, which Cargo unifies with HF's dependency).
+unicode-normalization-alignments = "0.1"
+rayon = { version = "1", optional = true }
+# The reference the parity tool compares against: Hugging Face tokenizers.
+tokenizers = { version = "0.23", default-features = false, features = ["onig"], optional = true }
+# Table generation: Oniguruma (HF's regex engine) and regex-syntax/regex-automata (DFA construction).
+onig = { version = "6.5", default-features = false, optional = true }
+regex-syntax = { version = "=0.8.11", optional = true }
+regex-automata = { version = "0.4", optional = true, features = ["syntax", "dfa-build", "dfa-search", "nfa-thompson", "unicode", "perf", "std"] }
+
+[dev-dependencies]
+tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
+
+[features]
+# Encode one long text on the rayon pool (`encode_parallel`).
+parallel = ["dep:rayon"]
+reference = ["dep:tokenizers"]
+# Open-addressing vocabulary and merge tables instead of hashbrown.
+flat = []
+gen = ["dep:onig", "dep:regex-syntax", "dep:regex-automata"]
+
+# Regenerates src/tables from the pre-tokenizer patterns.
+[[bin]]
+name = "rtok-gen"
+path = "tools/gen.rs"
+required-features = ["gen"]
+
+# Regenerates src/tables/llama3_classes.rs (stdout) from Oniguruma.
+[[bin]]
+name = "rtok-gen-classes"
+path = "tools/gen_classes.rs"
+required-features = ["gen"]
+
+# Compares rtok with HF tokenizers on generated suites (see README.md).
+[[bin]]
+name = "rtok-parity"
+path = "tools/parity.rs"
+required-features = ["reference", "parallel"]
